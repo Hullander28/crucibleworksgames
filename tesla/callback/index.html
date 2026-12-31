@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Tesla sign-in result</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #111; color: #eee; margin: 0; padding: 24px; }
+  main { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; }
+  label { display: block; margin-top: 18px; font-weight: 600; }
+  .row { display: flex; gap: 8px; margin-top: 6px; }
+  input { flex: 1; min-width: 0; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.95rem; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #1c1c1c; color: #fff; }
+  button { padding: 10px 14px; border-radius: 8px; border: 0; background: #e82127; color: #fff; font-weight: 600; cursor: pointer; }
+  .note { color: #aaa; font-size: 0.9rem; margin-top: 24px; }
+  .err { color: #ff8080; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tesla sign-in result</h1>
+  <p id="msg">Copy the code below and give it to your assistant.</p>
+  <label for="code">code</label>
+  <div class="row"><input id="code" readonly><button type="button" data-target="code">Copy</button></div>
+  <label for="state">state</label>
+  <div class="row"><input id="state" readonly><button type="button" data-target="state">Copy</button></div>
+  <p class="note">This page only shows the values from the address bar. It does not send them anywhere.</p>
+</main>
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var code = params.get("code") || "";
+  var state = params.get("state") || "";
+  var err = params.get("error");
+  document.getElementById("code").value = code;
+  document.getElementById("state").value = state;
+  if (err) {
+    var m = document.getElementById("msg");
+    m.className = "err";
+    m.textContent = "Tesla returned an error: " + err + (params.get("error_description") ? " (" + params.get("error_description") + ")" : "");
+  } else if (!code) {
+    document.getElementById("msg").textContent = "No code in the address. Start from the Tesla sign-in link.";
+  }
+  document.querySelectorAll("button[data-target]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var el = document.getElementById(b.getAttribute("data-target"));
+      var done = function () { var t = b.textContent; b.textContent = "Copied"; setTimeout(function () { b.textContent = t; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.value).then(done, function () { el.select(); document.execCommand("copy"); done(); });
+      } else {
+        el.select(); document.execCommand("copy"); done();
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
